@@ -5,8 +5,8 @@
 //  (label 20 + slider 110) + gap8 + rowB 110 (label20+slider90)
 //  = 322 <= 368, leaving 46 px spare at the bottom; version label
 //  sits in the bottom-right corner strip.
-//  Selector row: Preset label 56+6 + combo 200 + gap8 + A26+4+copy22
-//  +4+B26 = 352, plus ON toggle 76 + gap8 on the right = 436 <= 608.
+//  Selector row: Preset label 56+6 + combo 200 + gap8 + A26+4+copy28
+//  +4+B26 = 358, plus ON toggle 76 + gap8 on the right = 442 <= 608.
 //  RowA: 2 big knobs x 304 = 608. Text boxes 110 wide inside 304.
 //  RowB: Mix knob 180 + Mode 248 + GR meter 180 = 608.
 //  Mode cell: label 20 + two 110-wide buttons + 8 gap = 228 <= 248.
@@ -37,7 +37,7 @@ ReviComp2AAudioProcessorEditor::ReviComp2AAudioProcessorEditor (ReviComp2AAudioP
     }
     abButtonA.onClick = [this] { audioProcessor.setActiveABSlot (0); updateABButtons(); };
     abButtonB.onClick = [this] { audioProcessor.setActiveABSlot (1); updateABButtons(); };
-    abCopyButton.setButtonText (juce::String::fromUTF8 ("\xe2\x86\x92"));
+    abCopyButton.setButtonText (">");
     abCopyButton.setTitle ("Copy A to B"); abCopyButton.setTooltip ("Copy A to B");
     abCopyButton.setColour (juce::TextButton::buttonColourId, juce::Colour (0xff3a3a40));
     abCopyButton.setColour (juce::TextButton::textColourOffId, juce::Colours::lightgrey);
@@ -209,7 +209,7 @@ void ReviComp2AAudioProcessorEditor::resized()
     auto selectorRow = area.removeFromTop (28);
     powerToggle.setBounds (selectorRow.removeFromRight (76)); selectorRow.removeFromRight (8);
     abButtonB.setBounds (selectorRow.removeFromRight (26)); selectorRow.removeFromRight (4);
-    abCopyButton.setBounds (selectorRow.removeFromRight (22)); selectorRow.removeFromRight (4);
+    abCopyButton.setBounds (selectorRow.removeFromRight (28)); selectorRow.removeFromRight (4);
     abButtonA.setBounds (selectorRow.removeFromRight (26)); selectorRow.removeFromRight (8);
     presetLabel.setBounds (selectorRow.removeFromLeft (56)); selectorRow.removeFromLeft (6);
     presetBox.setBounds (selectorRow.removeFromLeft (200));
