@@ -1,5 +1,45 @@
 # ReviComp 2A - Progress
 
+## 2026-12-07 - v1.0.1 source fix: A/B copy button label (Mac build NOT started)
+
+- Bug reported by the user on 2026-12-07 with a Studio One
+  screenshot: the A->B copy button between the A and B buttons
+  displayed "..." instead of the arrow. The button text was the
+  U+2192 arrow (fromUTF8 "\xe2\x86\x92") at only 22 px wide; the
+  DAW/font environment fell back to an ellipsis-like rendering.
+  The user approved using ">" if the arrow cannot be shown.
+- Fix (Source/PluginEditor.cpp):
+  - Button text changed to the ASCII string ">"
+    (setButtonText (">")); setTitle/setTooltip "Copy A to B"
+    kept unchanged.
+  - Copy button widened 22 -> 28 px in resized().
+  - Layout comment updated. New selector-row budget:
+    Preset label 56+6 + combo 200 + gap8 + A26+4+copy28+4+B26
+    = 358, plus ON toggle 76 + gap8 = 442 <= 608 (was 436).
+    All other rows unchanged; nothing overflows.
+- Version bumped 1.0.0 -> 1.0.1 in CMakeLists.txt
+  (project(ReviComp2A VERSION 1.0.1); the test harness version
+  and its JucePlugin_VersionString were aligned to 1.0.1 too).
+  The GUI version label reads ProjectInfo::versionString, so it
+  shows "v1.0.1" automatically - no hard-coded label change.
+- README.md: added a Changelog section with the v1.0.1 entry.
+- Local Linux verification (2026-12-07): rebuild in the existing
+  build/ tree (Release, single job) - exit 0; VST3, Standalone
+  and the test harness all built. DSP test harness re-run:
+  ALL TESTS PASSED, exit 0 - 29 PASS lines / 0 FAIL, the same
+  PASS count as the v1.0.0 run (the "28 checks" figure used in
+  earlier entries counted one check differently; no check was
+  added or removed). Source/binary greps confirm the fix:
+  PluginEditor.cpp line 40 is now setButtonText (">") with no
+  U+2192 bytes left in the file, resized() line 212 uses 28 px,
+  and the built binaries carry JucePlugin_VersionString "1.0.1"
+  (VersionCode 0x10001), so the GUI version label - which reads
+  ProjectInfo::versionString - will display "v1.0.1".
+- NOT done (by instruction): no GitHub push, no Mac build.
+  Changed files for the parent to upload via the browser route:
+  Source/PluginEditor.cpp, CMakeLists.txt, README.md,
+  PROGRESS.md.
+
 ## 2026-12-07 (night) - Push blocked again: app integration has no write access to this repo
 
 - Repo was initialized via the web UI as planned: main has 1 commit
@@ -176,8 +216,66 @@
 
 ## Not done (by instruction / by design)
 
-- Mac build: NOT started - waits for the user's separate
-  instruction. GitHub repo (proposed keiso2026/revicomp-2a-plugin)
-  not created, nothing pushed.
-- minos (vtool) verification: pending the Mac build.
-- DAW check by the user: pending delivery of a Mac build.
+- (Superseded 2026-12-07: Mac build DONE, Run #1 success, minos
+  verified - see the latest entry at the end of this file.)
+- DAW check by the user: pending.
+
+## 2026-12-07 - Mac build Run #1: SUCCESS (monitored via public API)
+
+- GitHub Actions Run #1, run id 47786083871, head sha
+  b09a043fdf1d3ef9aaa6da2b343d2e5c6bbc3f08.
+  URL: https://github.com/keiso2026/revicomp-2a-plugin/actions/runs/47786083871
+- Conclusion: success. Created 2026-12-07T09:03:10Z, completed
+  2026-12-07T09:11:03Z (duration ~7 min 53 s).
+- Job "build": all steps succeeded, including step 5 "Verify
+  minimum macOS version (minos, fail if above target or
+  unreadable)", "List built artefacts", "Package artefacts into
+  a zip" and "Upload artefacts".
+- Artifact (via public API): name "ReviComp2A-macOS",
+  size 13,158,837 bytes, not expired
+  (expires 2027-03-07T09:03:10Z).
+- Still unverified from the public API (logs/artifact download
+  need auth): the exact vtool minos values per arch/format
+  (targets Intel 10.13 / Apple Silicon 11.0) and the artifact's
+  internal file list (VST3 / AU / Standalone). Step 5 passing
+  means no minos was above target or unreadable, per the
+  workflow design, but the exact measured values still need
+  confirmation via the signed-in browser.
+- DAW check by the user: still pending delivery.
+- Note: the "Not done" section above predates this build and is
+  superseded by this entry. This update was recorded locally
+  only and was NOT pushed.
+
+## 2026-12-07 - Mac build SUCCESS (verified via signed-in browser)
+
+- Repo created via signed-in browser (connector cannot create repos):
+  https://github.com/keiso2026/revicomp-2a-plugin (Public). Initial
+  commit via browser (placeholder README), then all 13 files uploaded
+  via the browser route in 4 commits (latest b09a043) - the user
+  chose the browser route because every connector write popped an
+  approval card, and the connector also had no write access to this
+  newly created repo (not in the GitHub App's repository selection).
+- Actions Run #1 SUCCESS (macos-15-intel, 7m53s):
+  https://github.com/keiso2026/revicomp-2a-plugin/actions/runs/47786083871
+  All steps succeeded, including the minos verification step.
+- Artifact: ReviComp2A-macOS, 12.5 MB (13,158,837 bytes), contains
+  ReviComp 2A.vst3 and ReviComp 2A.component (AU) - confirmed in the
+  build log's artefact listing. The Standalone app was built and its
+  binary passed minos verification, but the packaging step's listing
+  showed only the VST3 and AU (same delivery shape as other plugins).
+- vtool minos (real values read from the log, none blank):
+  VST3 / AU / Standalone all Intel 10.13 / Apple Silicon 11.0.
+- DAW check by the user: pending.
+
+## 2026-12-07 - README install section rewritten (local only)
+
+- The user pointed out the README's Install section was abbreviated
+  (xattr shown with a "<path to the plugin>" placeholder) unlike the
+  other plugins. Rewrote it in the ReviComp 76 style: Japanese
+  step-by-step (build / download artifact / install paths table /
+  copy-paste-ready xattr commands with the real plugin paths /
+  DAW check), and updated the Status line to "v1.0.0 Mac build
+  succeeded 2026-12-07, DAW check pending".
+- GitHub reflection is deferred to the next build push (a README-only
+  push would trigger a full rebuild; same handling as the ReviVerb QR
+  README fix). Local README is the master until then.
